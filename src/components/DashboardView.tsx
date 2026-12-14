@@ -227,7 +227,7 @@ export function DashboardView({
   async function addSection() {
     if (!pub || !newSection.trim()) return;
     try {
-      await apiPost(`/api/publications/${pub.id}/sections`, { name: newSection.trim() });
+      await apiPost(`/api/publications/${pub.slug}/sections`, { name: newSection.trim() });
       setNewSection("");
       notify("Section added");
       void load();
@@ -239,7 +239,7 @@ export function DashboardView({
   async function removeSection(sectionId: string) {
     if (!pub) return;
     try {
-      await apiDelete(`/api/publications/${pub.id}/sections/${sectionId}`);
+      await apiDelete(`/api/publications/${pub.slug}/sections/${sectionId}`);
       notify("Section removed", "info");
       void load();
     } catch (e) {
@@ -250,7 +250,7 @@ export function DashboardView({
   async function addRecommendation() {
     if (!pub || !recTarget) return;
     try {
-      const data = await apiPost<{ recommendations: Publication[] }>(`/api/publications/${pub.id}/recommendations`, { recommendedId: recTarget, note: "" });
+      const data = await apiPost<{ recommendations: Publication[] }>(`/api/publications/${pub.slug}/recommendations`, { recommendedId: recTarget, note: "" });
       setRecommendations(data.recommendations);
       setRecTarget("");
       notify("Recommendation added");
@@ -262,7 +262,7 @@ export function DashboardView({
   async function removeRecommendation(recommendedId: string) {
     if (!pub) return;
     try {
-      const data = await apiDelete<{ recommendations: Publication[] }>(`/api/publications/${pub.id}/recommendations?publicationId=${pub.id}&recommendedId=${recommendedId}`);
+      const data = await apiDelete<{ recommendations: Publication[] }>(`/api/publications/${pub.slug}/recommendations?recommendedId=${recommendedId}`);
       setRecommendations(data.recommendations);
       notify("Recommendation removed", "info");
     } catch (e) {

@@ -122,9 +122,9 @@ All responses use the envelope `{ ok: true, data, meta? }` / `{ ok: false, error
 | GET/POST | `/api/publications` | POST: cookie | List (q/topic/limit) / create |
 | GET/PATCH | `/api/publications/:slug` | PATCH: owner | Detail (+recommendations, my subscription) / edit |
 | GET | `/api/publications/:slug/posts` | optional | Published posts (section/tag/cursor) |
-| POST | `/api/publications/:id/sections` | owner | Add section |
-| PATCH/DELETE | `/api/publications/:id/sections/:sectionId` | owner | Rename/reorder/remove |
-| GET/POST/DELETE | `/api/publications/:id/recommendations` | POST/DELETE: owner | Manage recommendations |
+| POST | `/api/publications/:slug/sections` | owner | Add section |
+| PATCH/DELETE | `/api/publications/:slug/sections/:sectionId` | owner | Rename/reorder/remove |
+| GET/POST/DELETE | `/api/publications/:slug/recommendations` | POST/DELETE: owner | Manage recommendations |
 | POST | `/api/posts` | owner | Create draft post |
 | GET | `/api/posts/:id` | optional | Public post (paywall-enforced) |
 | GET | `/api/posts/:id?edit=1` | owner | Full post incl. body for editor |
