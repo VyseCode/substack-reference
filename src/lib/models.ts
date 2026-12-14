@@ -1,4 +1,4 @@
-import mongoose, { Schema, type InferSchemaType, type Model } from "mongoose";
+import mongoose, { Schema, type Model } from "mongoose";
 
 const userSchema = new Schema(
   {
@@ -227,33 +227,36 @@ const analyticsDaySchema = new Schema(
 );
 analyticsDaySchema.index({ publicationId: 1, day: 1 }, { unique: true });
 
-export type UserDoc = InferSchemaType<typeof userSchema>;
-export type PublicationDoc = InferSchemaType<typeof publicationSchema>;
-export type PostDoc = InferSchemaType<typeof postSchema>;
-export type SubscriptionDoc = InferSchemaType<typeof subscriptionSchema>;
-export type CommentDoc = InferSchemaType<typeof commentSchema>;
-export type SeriesDoc = InferSchemaType<typeof seriesSchema>;
-export type PodcastEpisodeDoc = InferSchemaType<typeof podcastEpisodeSchema>;
-export type AbTestDoc = InferSchemaType<typeof abTestSchema>;
-export type AnalyticsDayDoc = InferSchemaType<typeof analyticsDaySchema>;
+// Document types are intentionally loose (Record<string, unknown> at service
+// boundaries): InferSchemaType over 15 schemas makes tsc OOM on this class of
+// machine. Services cast lean docs explicitly where needed.
+export type UserDoc = Record<string, unknown>;
+export type PublicationDoc = Record<string, unknown>;
+export type PostDoc = Record<string, unknown>;
+export type SubscriptionDoc = Record<string, unknown>;
+export type CommentDoc = Record<string, unknown>;
+export type SeriesDoc = Record<string, unknown>;
+export type PodcastEpisodeDoc = Record<string, unknown>;
+export type AbTestDoc = Record<string, unknown>;
+export type AnalyticsDayDoc = Record<string, unknown>;
 
-function getModel<T>(name: string, schema: Schema): Model<T> {
-  const existing = (mongoose.models[name] as Model<T> | undefined);
-  return existing ?? mongoose.model<T>(name, schema);
+function getModel(name: string, schema: Schema): Model<Record<string, unknown>> {
+  const existing = mongoose.models[name] as Model<Record<string, unknown>> | undefined;
+  return existing ?? mongoose.model<Record<string, unknown>>(name, schema);
 }
 
-export const User = getModel<UserDoc>("User", userSchema);
-export const Publication = getModel<PublicationDoc>("Publication", publicationSchema);
-export const Post = getModel<PostDoc>("Post", postSchema);
-export const Subscription = getModel<SubscriptionDoc>("Subscription", subscriptionSchema);
+export const User = getModel("User", userSchema);
+export const Publication = getModel("Publication", publicationSchema);
+export const Post = getModel("Post", postSchema);
+export const Subscription = getModel("Subscription", subscriptionSchema);
 export const Like = getModel("Like", likeSchema);
-export const Comment = getModel<CommentDoc>("Comment", commentSchema);
+export const Comment = getModel("Comment", commentSchema);
 export const Bookmark = getModel("Bookmark", bookmarkSchema);
 export const Reading = getModel("Reading", readingSchema);
 export const InboxItem = getModel("InboxItem", inboxSchema);
 export const Recommendation = getModel("Recommendation", recommendationSchema);
-export const Series = getModel<SeriesDoc>("Series", seriesSchema);
+export const Series = getModel("Series", seriesSchema);
 export const SeriesProgress = getModel("SeriesProgress", seriesProgressSchema);
-export const PodcastEpisode = getModel<PodcastEpisodeDoc>("PodcastEpisode", podcastEpisodeSchema);
-export const AbTest = getModel<AbTestDoc>("AbTest", abTestSchema);
-export const AnalyticsDay = getModel<AnalyticsDayDoc>("AnalyticsDay", analyticsDaySchema);
+export const PodcastEpisode = getModel("PodcastEpisode", podcastEpisodeSchema);
+export const AbTest = getModel("AbTest", abTestSchema);
+export const AnalyticsDay = getModel("AnalyticsDay", analyticsDaySchema);

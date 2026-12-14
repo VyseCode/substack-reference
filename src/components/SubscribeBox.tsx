@@ -23,7 +23,7 @@ export function SubscribeBox({
 }) {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [billing, setBilling] = useState<"monthly" | "yearly">("monthly");
-  const [card, setCard] = useState(TEST_CARDS.success);
+  const [card, setCard] = useState<string>(TEST_CARDS.success);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 

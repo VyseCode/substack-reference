@@ -62,7 +62,10 @@ export async function listSeriesForPublication(viewerId: string | null, pubId: s
   if (viewerId) {
     const progress = await SeriesProgress.find({ userId: viewerId, seriesId: { $in: seriesIds } }).lean();
     completedBySeries = new Map(
-      progress.map((pr) => [idOf(pr.seriesId), new Set((pr.completedPostIds ?? []).map((x) => idOf(x)))]),
+      progress.map((pr) => {
+        const ids = (pr.completedPostIds ?? []) as unknown[];
+        return [idOf(pr.seriesId), new Set(ids.map((x: unknown) => idOf(x)))] as const;
+      }),
     );
   }
   return seriesDocs.map((s) => {
