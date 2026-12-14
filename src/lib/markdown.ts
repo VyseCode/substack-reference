@@ -13,15 +13,22 @@ export function escapeHtml(s: string): string {
 }
 
 function inline(s: string): string {
-  let out = s;
-  // code spans first (content already escaped)
-  out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
-  // links: only http/https/mailto, href escaped
-  out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, (_m, text: string, url: string) => {
-    return `<a href="${url}" rel="noopener noreferrer nofollow">${text}</a>`;
+  // Protect code spans first so their contents are never transformed.
+  const codeSpans: string[] = [];
+  let out = s.replace(/`([^`]+)`/g, (_m, code: string) => {
+    codeSpans.push(`<code>${code}</code>`);
+    return `\u0000${codeSpans.length - 1}\u0000`;
+  });
+  // links: only http/https/mailto; anything else renders as plain text.
+  out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, text: string, url: string) => {
+    if (/^(https?:\/\/|mailto:)/i.test(url)) {
+      return `<a href="${url}" rel="noopener noreferrer nofollow">${text}</a>`;
+    }
+    return text;
   });
   out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  out = out.replace(/\u0000(\d+)\u0000/g, (_m, idx: string) => codeSpans[Number(idx)] ?? "");
   return out;
 }
 
@@ -58,7 +65,7 @@ export function renderMarkdownLite(src: string): string {
     if (trimmed.startsWith("### ")) { closeList(); html.push(`<h3>${inline(trimmed.slice(4))}</h3>`); continue; }
     if (trimmed.startsWith("## ")) { closeList(); html.push(`<h2>${inline(trimmed.slice(3))}</h2>`); continue; }
     if (trimmed.startsWith("# ")) { closeList(); html.push(`<h2>${inline(trimmed.slice(2))}</h2>`); continue; }
-    if (trimmed.startsWith("> ")) { closeList(); html.push(`<blockquote>${inline(trimmed.slice(2))}</blockquote>`); continue; }
+    if (trimmed.startsWith("&gt; ")) { closeList(); html.push(`<blockquote>${inline(trimmed.slice(5))}</blockquote>`); continue; }
     if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
       if (!inList) { html.push("<ul>"); inList = true; }
       html.push(`<li>${inline(trimmed.slice(2))}</li>`);
