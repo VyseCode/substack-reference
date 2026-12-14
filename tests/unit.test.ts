@@ -4,7 +4,7 @@ import {
   registerSchema, loginSchema, createPublicationSchema, patchPublicationSchema,
   createPostSchema, subscribeSchema, commentSchema, createAbTestSchema,
 } from "../src/lib/schemas";
-import { renderMarkdownLite, escapeHtml, previewBody, slugify, readingMinutes } from "../src/lib/markdown";
+import { renderMarkdownLite, escapeHtml, previewBody, paywallPreview, slugify, readingMinutes } from "../src/lib/markdown";
 import { encodeCursor, decodeCursor, clampLimit, clampPage, escapeRegex } from "../src/lib/pagination";
 import { publicUser } from "../src/lib/serialize";
 import { TEST_CARDS, SimulatedPaymentAdapter } from "../src/lib/adapters/payments";
@@ -88,6 +88,14 @@ describe("markdown-lite", () => {
   it("slugify normalizes", () => {
     assert.equal(slugify("The Morning Margin!"), "the-morning-margin");
     assert.equal(slugify("  Café  "), "caf");
+  });
+  it("paywallPreview never returns the full body", () => {
+    const body = "Para one.\n\nPara two.\n\nSECRET third paragraph.";
+    const p = paywallPreview(body);
+    assert.ok(!p.includes("SECRET"));
+    assert.ok(p.includes("Para one."));
+    const short = paywallPreview("Only para.\n\nSecond para with SECRET2.");
+    assert.ok(!short.includes("SECRET2"));
   });
   it("readingMinutes rounds up with minimum 1", () => {
     assert.equal(readingMinutes(""), 1);

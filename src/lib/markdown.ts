@@ -87,6 +87,17 @@ export function previewBody(body: string, maxChars = 900): string {
   return (lastBreak > 200 ? cut.slice(0, lastBreak + 1) : cut).trimEnd();
 }
 
+/**
+ * Paywall-safe preview: never expose more than the first `maxParagraphs`
+ * paragraphs, and always truncate — even short paid posts must not leak
+ * their full body to non-subscribers.
+ */
+export function paywallPreview(body: string, maxParagraphs = 1, maxChars = 900): string {
+  const paragraphs = body.split(/\n{2,}/);
+  const head = paragraphs.slice(0, maxParagraphs).join("\n\n");
+  return previewBody(head, maxChars);
+}
+
 export function readingMinutes(body: string): number {
   const words = body.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));

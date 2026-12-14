@@ -3,7 +3,7 @@ import { connectDB } from "@/lib/db";
 import { Post, Publication, Subscription, User, Like, Bookmark } from "@/lib/models";
 import { ApiError } from "@/lib/errors";
 import { idOf, iso } from "@/lib/serialize";
-import { previewBody, readingMinutes } from "@/lib/markdown";
+import { paywallPreview, readingMinutes } from "@/lib/markdown";
 import { cursorFilter, decodeCursor, escapeRegex, type Cursor } from "@/lib/pagination";
 import { publish } from "@/lib/events";
 
@@ -251,7 +251,7 @@ export async function getPublicPost(viewerId: string | null, postId: string): Pr
   } else {
     // Paywall: paid body is NEVER sent to non-subscribers — only a truncated preview.
     dto.body = null;
-    dto.previewBody = previewBody(fullBody);
+    dto.previewBody = paywallPreview(fullBody);
     dto.locked = true;
   }
   if (status === "published") {
